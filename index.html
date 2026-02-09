@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi San Valentín 💙</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Salsa&display=swap');
+    
+    * { margin: 0; padding: 0; font-family: "Salsa", cursive; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { min-height: 100dvh; overflow-x: hidden; background-color: #E3F2FD; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: background 1s; }
+    
+    :root{
+        --color-background: #E3F2FD;
+        --color-primary: #42A5F5;
+        --color-secondary: #90CAF9;
+        --color-accent: #E1F5FE;
+        --color-sheet: #FCFFE7;
+        --color-text: #1565C0;
+        --silver: #AAAAAA;
+    }
+
+    .letter {
+        width: 350px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: letter-lift 3s ease-in-out infinite;
+        transition: all 1s ease;
+    }
+    
+    .envelope {
+        position: relative;
+        display: flex;
+        cursor: pointer;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 5/3;
+        background-color: var(--color-primary);
+        z-index: 1;
+    }
+    
+    .envelope::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        border-left: 350px solid var(--color-accent);
+        border-top: 210px solid transparent;
+        pointer-events: none;
+        z-index: 4;
+    }
+
+    .envelope::before {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        bottom: 0;
+        border-right: 350px solid var(--color-secondary);
+        border-top: 210px solid transparent;
+        z-index: 3;
+    }
+    
+    .letterSheet {
+        position: absolute;
+        top: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        width: 90%;
+        height: 100%;
+        background-color: var(--color-sheet);
+        padding: 20px;
+        transition: all 1s ease-in-out;
+        z-index: 2;
+        text-align: center;
+        overflow: hidden;
+    }
+    
+    .letterSheet__title {
+        color: var(--color-primary);
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+    }
+
+    .btn-container {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    #btnSi { background-color: #66BB6A; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; transition: transform 0.3s; }
+    #btnNo { background-color: #EF5350; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; z-index: 1000; }
+
+    .cover {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        fill: var(--color-secondary);
+        z-index: 5;
+        transform-origin: top;
+    }
+    
+    .shadowLetter { width: 200px; height: 10px; background-color: var(--silver); opacity: .3; border-radius: 100%; animation: shadow-lift 3s ease-in-out infinite; }
+
+    #longMessage {
+        display: none;
+        opacity: 0;
+        text-align: justify;
+        color: var(--color-text);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        padding: 10px;
+    }
+
+    .open { animation: open-letter 1.5s ease-in-out forwards; }
+    .zoomIn { animation: zoom-sheet-up 2s ease forwards; }
+
+    @keyframes zoom-sheet-up {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-110%); z-index: 10; }
+        100% { transform: translateY(-25%); z-index: 10; }
+    }
+
+    @keyframes open-letter {
+        0% { transform: rotateX(0deg); fill: var(--color-secondary); }
+        100% { transform: rotateX(180deg); fill: var(--color-primary); z-index: 2; }
+    }
+
+    @keyframes letter-lift { 0%,100% { transform: translateY(0); } 60% { transform: translateY(-10px); } }
+    @keyframes shadow-lift { 0%,100% { transform: scale(1.1); } 60% { transform: scale(1); } }
+
+    .clickHere { position: absolute; top: 30%; left: 50%; width: 40px; opacity: .5; animation: tap 2s infinite; z-index: 10; pointer-events: none; }
+    @keyframes tap { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+    .letterSheet.expanded {
+        height: 420px !important;
+        width: 320px !important;
+        transform: translateY(-50%) !important;
+        justify-content: flex-start;
+        padding-top: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    </style>
+</head>
+
+<body>
+    <div style="position: absolute; top: 20px; color: var(--color-primary); opacity: 0.7;">
+        <h1>💙</h1>
+    </div>
+
+    <div class="letter" id="letterContainer">
+        <div class="envelope" onclick="openLetter()">
+            <svg class="cover" id="cover" viewBox="0 0 500 300">
+                <path d="M 0 0 L 500 0 L 275 150 Q 250 175 225 150 L 0 0 Z" />
+            </svg>
+            <div class="letterSheet" id="letterSheet">
+                <div id="quizContent">
+                    <h2 class="letterSheet__title">¿Quieres ser mi San Valentín? 💙</h2>
+                    <p id="persuasionMsg" style="font-size: 0.7rem; color: var(--color-primary); margin-bottom: 10px; min-height: 20px; font-weight: bold;"></p>
+                    <div class="btn-container">
+                        <button id="btnSi" onclick="confirmLove(event)">SÍ</button>
+                        <button id="btnNo">No</button>
+                    </div>
+                </div>
+                
+                <div id="longMessage">
+                    <h2 style="color: var(--color-primary); font-size: 1.2rem; margin-bottom: 15px;">Para ti...</h2>
+                    <p>
+                        Sé que apenas estamos comenzando a escribir esta historia y que, a veces, el mapa parece nuestro mayor enemigo. La distancia puede ser difícil, pero cada mensaje y cada momento compartido me demuestra que vale la pena.
+                        <br><br>
+                        No importa cuántos kilómetros nos separen hoy; lo que importa es que estamos construyendo algo real, paso a paso, tú y yo. Gracias por aceptar ser mi San Valentín y por permitirme soñar con el día en que la distancia sea solo un recuerdo. 
+                        <br><br>
+                        Este es solo el primer capítulo de algo hermoso que estamos creando juntos. 💙
+                    </p>
+                </div>
+            </div>
+        </div>
+        <svg class="clickHere" id="clickHere" viewBox="0 0 24 24" fill="none">
+            <path d="M7 7L5.5 5.5M15 7L16.5 5.5M5.5 16.5L7 15M11 5L11 3M5 11L3 11M17.1603 16.9887L21.0519 15.4659C21.4758 15.3001 21.4756 14.7003 21.0517 14.5346L11.6992 10.8799C11.2933 10.7213 10.8929 11.1217 11.0515 11.5276L14.7062 20.8801C14.8719 21.304 15.4717 21.3042 15.6375 20.8803L17.1603 16.9887Z" stroke="#AAAAAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </div>
+
+    <div class="shadowLetter" id="shadowLetter"></div>
+
+    <script>
+        const cover = document.getElementById("cover");
+        const letterSheet = document.getElementById("letterSheet");
+        const btnSi = document.getElementById("btnSi");
+        const btnNo = document.getElementById("btnNo");
+        const persuasionMsg = document.getElementById("persuasionMsg");
+        const clickHere = document.getElementById("clickHere");
+        const quizContent = document.getElementById("quizContent");
+        const longMessage = document.getElementById("longMessage");
+
+        let noCount = 0;
+        let siScale = 1;
+
+        // Mensajes dirigidos a un hombre
+        const messages = [
+            "¿Estás seguro, guapo? 🥺",
+            "¡Piénsalo bien, caballero! 💙",
+            "¿Me vas a decir que no a mí? 💧",
+            "¡No seas tan difícil! 🥰",
+            "¡Mira qué grande está el SÍ!",
+            "¡El destino dice que sí! ✨"
+        ];
+
+        function openLetter() {
+            if(!cover.classList.contains("open")) {
+                cover.classList.add("open");
+                setTimeout(() => {
+                    letterSheet.style.zIndex = "10";
+                    letterSheet.classList.add("zoomIn");
+                    clickHere.style.display = "none";
+                }, 1500);
+            }
+        }
+
+        btnNo.addEventListener("click", (e) => {
+            e.stopPropagation();
+            noCount++;
+            
+            // Actualizar mensaje
+            persuasionMsg.innerText = messages[Math.min(noCount - 1, messages.length - 1)];
+            
+            // Botón SI crece
+            siScale += 0.5;
+            btnSi.style.transform = `scale(${siScale})`;
+
+            if (noCount < 3) {
+                // Se hace pequeño los primeros dos toques
+                let noScale = 1 - (noCount * 0.25);
+                btnNo.style.transform = `scale(${noScale})`;
+            } else {
+                // Al TERCER toque y sucesivos: Posición random y tamaño fijo
+                btnNo.style.position = "fixed";
+                btnNo.style.transform = "scale(0.7)"; // Tamaño pequeño fijo
+                
+                const x = Math.random() * (window.innerWidth - 100);
+                const y = Math.random() * (window.innerHeight - 50);
+                
+                btnNo.style.left = `${x}px`;
+                btnNo.style.top = `${y}px`;
+            }
+        });
+
+        function confirmLove(e) {
+            e.stopPropagation();
+            quizContent.style.display = "none";
+            btnNo.style.display = "none";
+            letterSheet.classList.add("expanded");
+            longMessage.style.display = "block";
+            setTimeout(() => {
+                longMessage.style.opacity = "1";
+                longMessage.style.transition = "opacity 1s ease";
+            }, 100);
+            document.body.style.background = "#BBDEFB";
+        }
+    </script>
+</body>
+</html>
